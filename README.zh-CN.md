@@ -1,6 +1,8 @@
+![DocCase](doccase.svg)
+
 # DocCase
 
-在 Mac 上能打开的 Markdown 链接，推到 GitHub 后可能因文件名大小写不一致而失效。DocCase 会逐层对照磁盘上的真实名称，给出修正建议。全程离线，只读文件。
+在 Mac 上能打开的 Markdown 链接，推到 GitHub 后可能因文件名大小写不一致而失效。DocCase 会逐层对照磁盘上的真实名称，给出修正建议。全程离线，默认只读。
 
 [English](README.md) · [MIT 许可证](LICENSE)
 
@@ -16,10 +18,21 @@ python3 doccase.py /path/to/repository
 
 ```text
 README.md:8: docs/setup.md#install — case mismatch -> Docs/Setup.md#install
-DocCase 0.2.0 | 0 fixed | 1 issue(s)
+DocCase 0.3.0 | 0 fixed | 1 issue(s)
 ```
 
 把链接改为箭头右侧的路径，再运行一次。退出码 0 表示通过，1 表示发现问题，2 表示输入错误。可参考 [GitHub Actions 配置](.github/workflows/check.yml)。
+
+## 离线报告 · 0.3.0
+
+```sh
+python3 doccase.py . --html report.html
+python3 doccase.py . --bilingual
+```
+
+用浏览器打开生成的报告。每次请用新文件名，工具不会覆盖已有报告。分享前请检查其中的本地路径。得分是通过检查的本地引用占比，向下取整。重复引用分别计数，无引用时显示 N/A。
+
+两个命令都会比较同目录下成对的文件，例如 guide.md 和 guide.zh-CN.md。只对比从行首开始、用一到六个井号加空白标记的标题层级顺序。差异仅作提示，不检查漏译或语义。
 
 ## 0.2.0 新功能
 

@@ -6,6 +6,19 @@ Catch Markdown links that work on a case-insensitive Mac but break on GitHub or 
 
 [中文说明](README.zh-CN.md) · [MIT](LICENSE)
 
+## Browser edition
+
+[Download DocCase.html](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.0.0/DocCase.html) and open it in a desktop browser. Click 运行示例 for a demo or 选择本地文件夹 to scan a folder locally. Enter a public GitHub repository URL for a default-branch scan using GitHub's API (40 Markdown files maximum, 2 MB each, subject to rate limits). The Chinese browser UI checks common inline paths and exports a static SVG badge. Regenerate it after changes. Use the CLI for repairs and bilingual outlines.
+
+## Install the CLI
+
+```sh
+python3 -m pip install https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.0.0/doccase-1.0.0-py3-none-any.whl
+doccase . --bilingual
+```
+
+Use a virtual environment or run the standalone script below.
+
 ## Quick start
 
 Download [doccase.py](doccase.py) and run it with Python 3.9 or newer. No package installation required.
@@ -18,7 +31,7 @@ If README.md links to docs/setup.md but the file is Docs/Setup.md, you get a sug
 
 ```text
 README.md:8: docs/setup.md#install — case mismatch -> Docs/Setup.md#install
-DocCase 0.3.0 | 0 fixed | 1 issue(s)
+DocCase 1.0.0 | 0 fixed | 1 issue(s)
 ```
 
 Exit codes are 0 for clean, 1 for findings and 2 for input errors. See the [CI example](.github/workflows/check.yml).

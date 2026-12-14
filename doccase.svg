@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 192" width="880" height="192" role="img" aria-label="DocCase · Offline Markdown link checker">
+<rect width="880" height="192" rx="24" fill="#112f36"/>
+<path d="M65 42h62l34 34v74H65z" fill="none" stroke="#92f2be" stroke-width="7" stroke-linejoin="round"/>
+<path d="M126 42v36h35M89 107l16 16 32-32" fill="none" stroke="#92f2be" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<g font-family="Arial,sans-serif" fill="white"><text x="208" y="98" font-size="66" font-weight="700">Doc<tspan fill="#92f2be">Case</tspan></text>
+<text x="211" y="141" font-size="23" fill="#c3ded9">Offline Markdown link checker</text></g>
+<g stroke="#92f2be" fill="none" stroke-width="3" opacity=".45"><path d="M665 0v96h94v96M700 0v58h99v134M630 0v136h90v56"/><circle cx="700" cy="58" r="8"/><circle cx="759" cy="96" r="8"/></g></svg>

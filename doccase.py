@@ -14,7 +14,7 @@ FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})')
 
 IMPORT = re.compile(r'(?<!\S)@((?:\.{1,2}/)?[\w.-]+(?:/[\w.-]+)*\.[a-zA-Z0-9]+)(?=\s|$)')
 INLINE = re.compile(r'(`+).*?\1')
-VERSION = '0.3.0'
+VERSION = '1.0.0'
 
 
 def references(lines, instructions, outline=None):
@@ -197,7 +197,7 @@ def raise_error(error):
     raise error
 
 
-if __name__ == '__main__':
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', nargs='?', default='.', type=Path)
     parser.add_argument('--version', action='version', version='DocCase ' + VERSION)
@@ -212,7 +212,7 @@ if __name__ == '__main__':
                                       and 'NO_COLOR' not in os.environ)
 
     def report(message, code):
-        print(f'\033[{code}m{message}\033[0m' if color else message)
+        print(f'\033[{code}m{message}\1.0.0m' if color else message)
 
     fixes = []
     try:
@@ -238,3 +238,7 @@ if __name__ == '__main__':
         report(issue, 33 if 'case mismatch -> ' in issue else 31)
     report(f'DocCase {VERSION} | {len(fixes)} fixed | {len(issues)} issue(s)', 31 if issues else 32)
     raise SystemExit(int(bool(issues)))
+
+
+if __name__ == '__main__':
+    main()

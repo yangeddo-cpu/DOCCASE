@@ -1,4 +1,4 @@
-name: Publish DocCase 0.3.0
+name: Publish DocCase 1.0.0
 on:
   push:
     branches: [main]
@@ -7,26 +7,39 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'yangeddo-cpu/DOCCASE' && github.event.head_commit.message == 'Publish DocCase v0.3.0'
+    if: github.repository == 'yangeddo-cpu/DOCCASE' && github.event.head_commit.message == 'Publish DocCase v1.0.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: |
+          node test_web.cjs
           python3 -m unittest -v
           python3 doccase.py . --html report.html
-          python3 doccase.py --version | grep -Fx 'DocCase 0.3.0'
+          python3 doccase.py --version | grep -Fx 'DocCase 1.0.0'
+          python3 -m pip wheel --no-deps . -w dist
+          python3 -m pip install --force-reinstall dist/doccase-1.0.0-py3-none-any.whl
+          doccase --version | grep -Fx 'DocCase 1.0.0'
+          cp index.html dist/DocCase.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/
   publish:
     needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
       - name: Create and verify release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v0.3.0 --target "$GITHUB_SHA" --title 'DocCase 0.3.0' --notes 'Generate offline HTML reports with --html report.html, see local link health and compare bilingual Markdown outlines with --bilingual. Requires Python 3.9+ and no third-party packages.'
-          gh release view v0.3.0 --json url,isDraft
+          gh release create v1.0.0 dist/DocCase.html dist/doccase-1.0.0-py3-none-any.whl --target "$GITHUB_SHA" --title 'DocCase 1.0.0' --notes 'Open DocCase.html in a browser to check local folders or public GitHub repositories and export an SVG badge. Install the wheel for the Python 3.9+ CLI with repairs and bilingual reports.'
+          gh release view v1.0.0 --json url,isDraft,assets

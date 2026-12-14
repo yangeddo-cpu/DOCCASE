@@ -1,0 +1,2 @@
+include README.zh-CN.md doccase.svg index.html test_web.cjs test_doccase.py action.yml
+include .github/workflows/check.yml

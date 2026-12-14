@@ -1,12 +1,30 @@
-![DocCase](doccase.svg)
-
 # DocCase
 
-在 Mac 上能打开的 Markdown 链接，推到 GitHub 后可能因文件名大小写不一致而失效。DocCase 会逐层对照磁盘上的真实名称，给出修正建议。全程离线，默认只读。
+[![PyPI](https://img.shields.io/pypi/v/doccase)](https://pypi.org/project/doccase/)
+[![GitHub release downloads](https://img.shields.io/github/downloads/yangeddo-cpu/DOCCASE/total?label=GitHub%20downloads)](https://github.com/yangeddo-cpu/DOCCASE/releases)
+[![Check](https://github.com/yangeddo-cpu/DOCCASE/actions/workflows/check.yml/badge.svg)](https://github.com/yangeddo-cpu/DOCCASE/actions/workflows/check.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-126451)](LICENSE)
 
-[English](README.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [免安装版](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/DocCase.html) · [反馈问题](https://github.com/yangeddo-cpu/DOCCASE/issues)
 
-[在线使用](https://doccase-yangeddo.slategrouse16.chatgpt.site/?lang=zh) · 支持中英文切换，本地文件无需上传。
+README 里写的是 `docs/start.md`，仓库里却是 `Docs/Start.md`。这样的链接在不区分大小写的 Mac 上能打开，推到 GitHub 后可能失效。DocCase 逐层检查本地链接和图片路径，指出文件、行号和建议写法。
+
+## 快速开始
+
+需要 Python 3.9 或以上版本。建议在虚拟环境中安装。
+
+```sh
+python3 -m pip install doccase
+doccase .
+```
+
+![DocCase CLI demo](demo.svg)
+
+默认只读。确认建议后，用 `doccase . --fix` 修复匹配唯一的大小写错误。缺失的文件需要手动处理。也可以下载 [单文件脚本](doccase.py)，运行 `python3 doccase.py .`。退出码 0 表示通过，1 表示发现问题，2 表示输入错误。
+
+## 免安装网页版
+
+[下载 DocCase.html](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/DocCase.html)，双击用桌面浏览器打开。点击「运行示例」体验，或选择本地文件夹离线检查。输入 GitHub 公开仓库地址可通过 GitHub API 检查默认分支，最多 40 个 Markdown 文件，每个不超过 2 MB，受 GitHub 请求频率限制。网页检查常见行内相对路径，可导出静态 SVG 徽章。项目变化后需重新生成。修复和双语检查请使用命令行版。
 
 ## GitHub Action
 
@@ -28,54 +46,24 @@ jobs:
           bilingual: 'true'
 ```
 
-## 免安装网页版
-
-[下载 DocCase.html](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/DocCase.html)，双击用桌面浏览器打开。点击「运行示例」体验，或选择本地文件夹离线检查。输入 GitHub 公开仓库地址可通过 GitHub API 检查默认分支，最多 40 个 Markdown 文件，每个不超过 2 MB，受 GitHub 请求频率限制。网页检查常见行内相对路径，可导出静态 SVG 徽章。项目变化后需重新生成。修复和双语检查请使用命令行版。
-
-## 安装命令行版
+## 离线报告
 
 ```sh
-python3 -m pip install https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/doccase-1.1.0-py3-none-any.whl
+doccase . --html report.html
 doccase . --bilingual
-```
-
-建议使用虚拟环境，也可以按下方说明直接运行脚本。
-
-## 快速使用
-
-下载 [doccase.py](doccase.py)，用 Python 3.9 或更高版本运行，无需安装依赖。把最后一个参数换成项目根目录，省略时检查当前目录。
-
-```sh
-python3 doccase.py /path/to/repository
-```
-
-假设 README.md 第 8 行写的是 docs/setup.md，实际路径是 Docs/Setup.md，输出如下。
-
-```text
-README.md:8: docs/setup.md#install — case mismatch -> Docs/Setup.md#install
-DocCase 1.1.0 | 0 fixed | 1 issue(s)
-```
-
-把链接改为箭头右侧的路径，再运行一次。退出码 0 表示通过，1 表示发现问题，2 表示输入错误。可参考 [GitHub Actions 配置](.github/workflows/check.yml)。
-
-## 离线报告 · 0.3.0
-
-```sh
-python3 doccase.py . --html report.html
-python3 doccase.py . --bilingual
 ```
 
 用浏览器打开生成的报告。每次请用新文件名，工具不会覆盖已有报告。分享前请检查其中的本地路径。得分是通过检查的本地引用占比，向下取整。重复引用分别计数，无引用时显示 N/A。
 
 两个命令都会比较同目录下成对的文件，例如 guide.md 和 guide.zh-CN.md。只对比从行首开始、用一到六个井号加空白标记的标题层级顺序。差异仅作提示，不检查漏译或语义。
 
-## 0.2.0 新功能
+## 修复与 AI 配置文件
 
 第一条命令只预览。建议先提交手头修改，再执行第二条命令，最后查看差异。
 
 ```sh
-python3 doccase.py .
-python3 doccase.py . --fix
+doccase .
+doccase . --fix
 git diff
 ```
 

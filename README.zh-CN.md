@@ -6,6 +6,19 @@
 
 [English](README.md) · [MIT 许可证](LICENSE)
 
+## 免安装网页版
+
+[下载 DocCase.html](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.0.0/DocCase.html)，双击用桌面浏览器打开。点击「运行示例」体验，或选择本地文件夹离线检查。输入 GitHub 公开仓库地址可通过 GitHub API 检查默认分支，最多 40 个 Markdown 文件，每个不超过 2 MB，受 GitHub 请求频率限制。网页检查常见行内相对路径，可导出静态 SVG 徽章。项目变化后需重新生成。修复和双语检查请使用命令行版。
+
+## 安装命令行版
+
+```sh
+python3 -m pip install https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.0.0/doccase-1.0.0-py3-none-any.whl
+doccase . --bilingual
+```
+
+建议使用虚拟环境，也可以按下方说明直接运行脚本。
+
 ## 快速使用
 
 下载 [doccase.py](doccase.py)，用 Python 3.9 或更高版本运行，无需安装依赖。把最后一个参数换成项目根目录，省略时检查当前目录。
@@ -18,7 +31,7 @@ python3 doccase.py /path/to/repository
 
 ```text
 README.md:8: docs/setup.md#install — case mismatch -> Docs/Setup.md#install
-DocCase 0.3.0 | 0 fixed | 1 issue(s)
+DocCase 1.0.0 | 0 fixed | 1 issue(s)
 ```
 
 把链接改为箭头右侧的路径，再运行一次。退出码 0 表示通过，1 表示发现问题，2 表示输入错误。可参考 [GitHub Actions 配置](.github/workflows/check.yml)。

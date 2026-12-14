@@ -28,6 +28,8 @@ Scans are read-only by default. Review the suggestions before running `doccase .
 
 ## GitHub Action
 
+[GitHub Marketplace · DocCase Markdown check](https://github.com/marketplace/actions/doccase-markdown-check)
+
 Save as `.github/workflows/docs.yml`. Missing paths and case mismatches fail the check. Outline differences are advisory. Use Ubuntu with Python 3.9+.
 
 ```yaml
@@ -40,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: yangeddo-cpu/DOCCASE@v1.1.0
+      - uses: yangeddo-cpu/doccase-action@v1.1.0
         with:
           root: '.'
           bilingual: 'true'

@@ -1,12 +1,30 @@
-![DocCase](doccase.svg)
-
 # DocCase
 
-Catch Markdown links that work on a case-insensitive Mac but break on GitHub or Linux. DocCase compares each path component with the names on disk. It runs offline and only edits files with `--fix`.
+[![PyPI](https://img.shields.io/pypi/v/doccase)](https://pypi.org/project/doccase/)
+[![GitHub release downloads](https://img.shields.io/github/downloads/yangeddo-cpu/DOCCASE/total?label=GitHub%20downloads)](https://github.com/yangeddo-cpu/DOCCASE/releases)
+[![Check](https://github.com/yangeddo-cpu/DOCCASE/actions/workflows/check.yml/badge.svg)](https://github.com/yangeddo-cpu/DOCCASE/actions/workflows/check.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-126451)](LICENSE)
 
-[中文说明](README.zh-CN.md) · [MIT](LICENSE)
+[中文说明](README.zh-CN.md) · [Download the browser edition](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/DocCase.html) · [Report an issue](https://github.com/yangeddo-cpu/DOCCASE/issues)
 
-[Try DocCase online](https://doccase-yangeddo.slategrouse16.chatgpt.site/?lang=en) · Switch languages without uploading local files.
+Your README links to `docs/start.md`. Git tracks `Docs/Start.md`. The link works on a case-insensitive Mac and breaks on GitHub. DocCase checks local Markdown links and images one path component at a time, then prints the file, line and suggested spelling.
+
+## Quick start
+
+Use Python 3.9 or newer, preferably in a virtual environment.
+
+```sh
+python3 -m pip install doccase
+doccase .
+```
+
+![DocCase CLI demo](demo.svg)
+
+Scans are read-only by default. Review the suggestions before running `doccase . --fix`. Only unique case matches are repaired. Missing files need manual attention. You can also download [the standalone script](doccase.py) and run `python3 doccase.py .`. Exit codes are 0 for clean, 1 for findings and 2 for input errors.
+
+## Browser edition
+
+[Download DocCase.html](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/DocCase.html) and open it in a desktop browser. Click Run example for a demo or Choose folder to scan a folder locally. Enter a public GitHub repository URL for a default-branch scan using GitHub's API (40 Markdown files maximum, 2 MB each, subject to rate limits). The bilingual browser UI checks common inline paths and exports a static SVG badge. Regenerate it after changes. Use the CLI for repairs and bilingual outlines.
 
 ## GitHub Action
 
@@ -28,54 +46,24 @@ jobs:
           bilingual: 'true'
 ```
 
-## Browser edition
-
-[Download DocCase.html](https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/DocCase.html) and open it in a desktop browser. Click Run example for a demo or Choose folder to scan a folder locally. Enter a public GitHub repository URL for a default-branch scan using GitHub's API (40 Markdown files maximum, 2 MB each, subject to rate limits). The bilingual browser UI checks common inline paths and exports a static SVG badge. Regenerate it after changes. Use the CLI for repairs and bilingual outlines.
-
-## Install the CLI
+## Offline report
 
 ```sh
-python3 -m pip install https://github.com/yangeddo-cpu/DOCCASE/releases/download/v1.1.0/doccase-1.1.0-py3-none-any.whl
+doccase . --html report.html
 doccase . --bilingual
-```
-
-Use a virtual environment or run the standalone script below.
-
-## Quick start
-
-Download [doccase.py](doccase.py) and run it with Python 3.9 or newer. No package installation required.
-
-```sh
-python3 doccase.py /path/to/repository
-```
-
-If README.md links to docs/setup.md but the file is Docs/Setup.md, you get a suggested replacement:
-
-```text
-README.md:8: docs/setup.md#install — case mismatch -> Docs/Setup.md#install
-DocCase 1.1.0 | 0 fixed | 1 issue(s)
-```
-
-Exit codes are 0 for clean, 1 for findings and 2 for input errors. See the [CI example](.github/workflows/check.yml).
-
-## Offline report · 0.3.0
-
-```sh
-python3 doccase.py . --html report.html
-python3 doccase.py . --bilingual
 ```
 
 Open the new HTML file in any browser. Choose a fresh filename each time. The report contains local paths, so review it before sharing. Link health is the percentage of checked local references that passed, rounded down. Repeated links count separately. No references gives N/A.
 
 Both commands compare matching pairs such as guide.md and guide.zh-CN.md in the same folder. Differences in the sequence of heading levels are advisory. Only headings starting with one to six # characters at column one followed by whitespace are compared. Missing translations and meaning are outside this check.
 
-## What's new in 0.2.0
+## Repairs and AI instruction files
 
 Run the first command to preview. Review the diff after using the second on a clean Git working tree.
 
 ```sh
-python3 doccase.py .
-python3 doccase.py . --fix
+doccase .
+doccase . --fix
 git diff
 ```
 

@@ -28,6 +28,8 @@ doccase .
 
 ## GitHub Action
 
+[GitHub Marketplace · DocCase Markdown check](https://github.com/marketplace/actions/doccase-markdown-check)
+
 将下方配置保存为 `.github/workflows/docs.yml`。路径缺失或大小写错误会导致检查失败，双语标题差异仅作提示。运行环境为 Ubuntu 和 Python 3.9 以上版本。
 
 ```yaml
@@ -40,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: yangeddo-cpu/DOCCASE@v1.1.0
+      - uses: yangeddo-cpu/doccase-action@v1.1.0
         with:
           root: '.'
           bilingual: 'true'

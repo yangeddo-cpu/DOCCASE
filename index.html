@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DocCase · Markdown 链接检查</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:0 5%;font:16px/1.65 system-ui;color:#112f36;background:#f4f7f6}nav,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav,footer{justify-content:space-between;padding:24px 0}nav b{font-size:24px;letter-spacing:-1px}a{color:#126451}main{background:#112f36;color:white;border-radius:24px;padding:5%;position:relative;overflow:hidden}h1{font-size:clamp(32px,5vw,52px);line-height:1.2;margin:16px 0}small{color:#92f2be;letter-spacing:2px}main p{color:#c9dfdc;max-width:540px}button,input{font:inherit;border:none;border-radius:10px;padding:12px 18px}button{background:#92f2be;color:#112f36;font-weight:650;cursor:pointer}button:hover{filter:brightness(.91)}input{min-width:0;flex:1}form{max-width:610px;margin:30px 0 18px}.alt{background:transparent;color:white;border:1px solid #759392}svg{position:absolute;right:4%;top:16%;width:22%}section{background:white;border:1px solid #d6e4df;border-radius:18px;padding:4%;margin-top:24px}h2{margin:0;font-size:21px}strong{font-size:38px;color:#116049}#list{padding:0;list-style:none}li{padding:14px 0;border-top:1px solid #dfeae5;overflow-wrap:anywhere}code{display:block;color:#9c3f22}footer{font-size:14px}#status{color:#bdf4d7;margin-bottom:0} @media(max-width:940px){svg{display:none}}@media(max-width:560px){input{flex-basis:100%}button{padding:10px 13px}}
+</style>
+<nav><b>◩ DocCase</b><a href="https://github.com/yangeddo-cpu/DOCCASE">GitHub · v1.0</a></nav>
+<main><small>MARKDOWN / LINK CHECKER</small>
+<h1>发布前，查一遍链接</h1>
+<p>找出 Markdown 里的失效路径和大小写错误。<br>选择本地文件夹时，文件只在浏览器里处理。</p>
+<svg viewBox="0 0 200 230" fill="none" stroke="#92f2be" stroke-width="5" stroke-linejoin="round"><path d="M20 44h105l44 44v123H20Z" opacity=".2"/><path d="M38 24h105l44 44v123H38Z" fill="#112f36"/><path d="M143 24v44h44M64 72h42M64 98h91M64 122h42" stroke-linecap="round"/><circle cx="144" cy="164" r="42" fill="#92f2be"/><path d="m124 164 14 14 26-30" stroke="#112f36"/></svg>
+<form class="row" id="form"><input aria-label="公开 GitHub 仓库" placeholder="https://github.com/owner/repo" id="url" required><button>检查公开仓库</button></form>
+<div class="row"><button class="alt" id="local">选择本地文件夹</button><button class="alt" id="demo">运行示例</button><input type="file" hidden multiple webkitdirectory id="folder"></div>
+<p role="status" id="status">GitHub 模式只读取公开仓库默认分支，最多 40 个 Markdown 文件。</p></main>
+<section><h2 id="title">检查结果</h2><div class="row"><strong id="score">—</strong><span id="count">等待选择项目</span></div><ul id="list"></ul><button hidden id="save">下载 SVG 徽章</button></section>
+<footer>仅检查常见行内相对链接和图片路径，忽略外部网址和锚点。<a href="https://github.com/yangeddo-cpu/DOCCASE/blob/main/README.zh-CN.md">命令行与自动修复</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+function inspect(names,docs){
+ const dirs=new Map(),issues=[]
+ for(const name of names){
+  let base=''
+  for(const part of name.split('/')){
+   if(!dirs.has(base))dirs.set(base,new Set())
+   dirs.get(base).add(part)
+   base+=part+'/'
+  }
+ }
+ let total=0
+ for(const [file,body] of docs){
+  let fence='',comment=false
+  body.split(/\r?\n/).forEach((line,i)=>{
+   if(fence){if(line.trim().startsWith(fence)&&[...line.trim()].every(c=>c===fence[0]))fence='';return}
+   if(comment||line.includes('<!--')){comment=!line.includes('-->');return}
+   const f=line.match(/^ {0,3}(`{3,}|~{3,})/)
+   if(f){fence=f[1];return}
+   if(/^(    |\t)/.test(line))return
+   for(const m of line.replace(/(`+).*?\1/g,'').matchAll(/\[[^\]]*\]\(\s*(?:<([^>]+)>|((?:[^()\s]|\([^()\s]*\))+))(?:\s+"[^"]*")?\s*\)/g)){
+    const url=m[1]||m[2],path=url.split(/[?#]/)[0]
+    if(!path||/^(\/|[a-z][\w+.-]*:)/i.test(path))continue
+    total++
+    let parts=file.split('/').slice(0,-1),error='',changed=false,correct=[]
+    try{
+     for(let part of decodeURIComponent(path).split('/')){
+      if(part==='..'){if(!parts.length){error='超出项目目录';break}parts.pop()}
+      else if(part&&part!=='.'){
+       const choices=dirs.get(parts.length?parts.join('/')+'/':'')||new Set()
+       if(!choices.has(part)){
+        const same=[...choices].filter(n=>n.toLowerCase()===part.toLowerCase())
+        if(same.length!==1){error=same.length?'大小写匹配不唯一':'找不到路径';break}
+        changed=true;part=same[0]
+       }
+       parts.push(part)
+      }
+      correct.push(encodeURIComponent(part))
+     }
+    }catch{error='路径编码错误'}
+    if(error||changed)issues.push([file+':'+(i+1)+' · '+url,error||'建议改为 '+correct.join('/')+url.slice(path.length)])
+   }
+  })
+ }
+ return {issues,total}
+}
+let seq=0
+async function run(label,load){
+ const id=++seq
+ $('status').textContent='正在读取项目…';$('save').hidden=true;$('list').replaceChildren()
+ $('title').textContent=label;$('score').textContent='—';$('count').textContent='正在检查'
+ try{
+  const [names,docs]=await load()
+  if(id!==seq)return
+  const {issues,total}=inspect(names,docs)
+  const value=total?Math.floor(100*(total-issues.length)/total)+'%':'N/A'
+  $('score').textContent=value;$('count').textContent=docs.length+' 个文档 · '+total+' 处引用 · '+issues.length+' 个问题'
+  $('status').textContent=total?'检查完成。':'没有找到可检查的本地引用。'
+  for(const [where,why] of issues){
+   const li=document.createElement('li'),code=document.createElement('code')
+   li.textContent=where;code.textContent=why;li.append(code);$('list').append(li)
+  }
+  $('save').hidden=!total
+  $('save').onclick=()=>{
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="160" height="28"><rect width="160" height="28" rx="5" fill="#112f36"/><text x="80" y="19" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#92f2be">DocCase · '+value+'</text></svg>'],{type:'image/svg+xml'}))
+   a.download='doccase.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+ }catch(e){if(id===seq){$('status').textContent=e.message;$('count').textContent='检查未完成'}}
+}
+$('demo').onclick=()=>run('示例项目 · Atlas',()=>[['README.md','Docs/start.md','logo.png'],[['README.md','[开始](docs/start.md)\n![Logo](logo.png)\n[指南](guide.md)\n[入门](Docs/start.md)'],['Docs/start.md','[首页](../README.md)']]])
+$('local').onclick=()=>$('folder').click()
+$('folder').onchange=e=>{
+ const entries=[...e.target.files].map(f=>[f.webkitRelativePath.split('/').slice(1).join('/'),f]).filter(([n])=>!/(^|\/)(\.git|node_modules|\.venv)\//.test(n))
+ e.target.value=''
+ run('本地文件夹',async()=>[entries.map(([n])=>n),await Promise.all(entries.filter(([n])=>/\.md$/i.test(n)).map(async([n,f])=>[n,await f.text()]))])
+}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ const match=$('url').value.trim().match(/^(?:https:\/\/github\.com\/)?([\w-]+\/[\w.-]+?)\/?$/i)
+ run(match?match[1]:'GitHub',async()=>{
+  if(!match)throw Error('请输入公开仓库首页地址，例如 https://github.com/yangeddo-cpu/DOCCASE')
+  const api='https://api.github.com/repos/'+match[1]
+  async function get(url,raw=false){
+   const r=await fetch(url,{credentials:'omit',headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}})
+   if(!r.ok)throw Error('GitHub 请求失败 ('+r.status+')，请检查地址、稍后重试或选择本地文件夹。')
+   return raw?r.text():r.json()
+  }
+  const tree=await get(api+'/git/trees/HEAD?recursive=1')
+  if(tree.truncated)throw Error('项目过大，请改用本地文件夹。')
+  const docs=[],files=tree.tree.filter(f=>f.type==='blob'&&f.mode!=='120000'&&/\.md$/i.test(f.path)&&!/(^|\/)(\.git|node_modules|\.venv)\//.test(f.path))
+  if(files.length>40||files.some(f=>f.size>2000000))throw Error('文档超过 40 个或单文件超过 2 MB，请使用本地模式。')
+  for(const f of files)docs.push([f.path,await get(api+'/git/blobs/'+f.sha,true)])
+  return [tree.tree.map(f=>f.path),docs]
+ })
+}
+</script></html>

@@ -16,10 +16,26 @@ python3 doccase.py /path/to/repository
 
 ```text
 README.md:8: docs/setup.md#install — case mismatch -> Docs/Setup.md#install
-1 issue(s)
+DocCase 0.2.0 | 0 fixed | 1 issue(s)
 ```
 
 把链接改为箭头右侧的路径，再运行一次。退出码 0 表示通过，1 表示发现问题，2 表示输入错误。可参考 [GitHub Actions 配置](.github/workflows/check.yml)。
+
+## 0.2.0 新功能
+
+第一条命令只预览。建议先提交手头修改，再执行第二条命令，最后查看差异。
+
+```sh
+python3 doccase.py .
+python3 doccase.py . --fix
+git diff
+```
+
+仅在目标存在且大小写匹配唯一时修复，可能对中文和空格进行 URL 编码。工具逐个替换文件，完成后重新扫描。中途出错时，之前的修改会保留。缺失或匹配不唯一的路径仍需手动处理。
+
+在 AGENTS.md 和 CLAUDE.md 中，额外检查用空白分隔的文件引用，例如 `@./docs/guide.md`。路径要带扩展名，不能含空格。不会解析自然语言或执行命令。跳过含 HTML 注释的行和缩进代码。
+
+黄色表示修复建议，红色表示未解决的问题，绿色表示已修复或检查通过。可用 `--color always` 或 `--color never` 覆盖终端自动检测。自动模式支持 `NO_COLOR`。
 
 ## 检查范围
 

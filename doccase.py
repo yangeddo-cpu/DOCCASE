@@ -14,7 +14,7 @@ FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})')
 
 IMPORT = re.compile(r'(?<!\S)@((?:\.{1,2}/)?[\w.-]+(?:/[\w.-]+)*\.[a-zA-Z0-9]+)(?=\s|$)')
 INLINE = re.compile(r'(`+).*?\1')
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 
 
 def references(lines, instructions, outline=None):
@@ -212,7 +212,7 @@ def main():
                                       and 'NO_COLOR' not in os.environ)
 
     def report(message, code):
-        print(f'\033[{code}m{message}\1.0.0m' if color else message)
+        print(f'\033[{code}m{message}\033[0m' if color else message)
 
     fixes = []
     try:

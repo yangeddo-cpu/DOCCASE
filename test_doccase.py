@@ -84,3 +84,33 @@ class Tests(unittest.TestCase):
         self.assertNotIn('\033', fixed.stdout)
         self.assertIn('1 fixed', fixed.stdout)
         self.assertIn('0 fixed', run('--fix').stdout)
+
+    def test_health(self):
+        from doccase import health
+        self.assertEqual(health(0, 0), 'N/A')
+        self.assertEqual(health(3, 1), '66%')
+
+    def test_outline(self):
+        from doccase import compare
+        self.run_scan('# Title\n~~~\n## ignored\n~~~')
+        other = self.root / 'README.zh-CN.md'
+        other.write_text('# 标题\n', encoding='utf8')
+        stats = {'files': {}, 'links': 0}
+        list(scan(self.root, stats=stats))
+        self.assertEqual(compare(stats['files']), (1, []))
+        other.write_text('# 标题\n## 示例', encoding='utf8')
+        list(scan(self.root, stats=stats))
+        self.assertEqual(len(compare(stats['files'])[1]), 1)
+
+    def test_report(self):
+        import subprocess
+        import sys
+        self.run_scan('[a](README.md) [b](bad&name) [c](https://example.org) [d](#x)')
+        output = self.root / 'report.html'
+        cmd = [sys.executable, Path(__file__).with_name('doccase.py'), self.root, '--html', output]
+        self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 1)
+        page = output.read_text(encoding='utf8')
+        self.assertIn('50%', page)
+        self.assertIn('bad&amp;name', page)
+        self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
+        self.assertEqual(output.read_text(encoding='utf8'), page)

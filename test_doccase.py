@@ -79,6 +79,7 @@ class Tests(unittest.TestCase):
         preview = run('--color', 'always')
         self.assertEqual(preview.returncode, 1)
         self.assertIn('\033[33m', preview.stdout)
+        self.assertIn("\033[0m", preview.stdout)
         fixed = run('--fix', '--color', 'never')
         self.assertEqual(fixed.returncode, 0)
         self.assertNotIn('\033', fixed.stdout)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doccase"
-version = "1.0.0"
+version = "1.1.0"
 description = "Offline Markdown path checker with case repairs and bilingual outline reports"
 requires-python = ">=3.9"
 readme = "README.md"
@@ -15,3 +15,8 @@ doccase = "doccase:main"
 
 [tool.setuptools]
 py-modules = ["doccase"]
+
+[project.urls]
+Homepage = "https://doccase-yangeddo.slategrouse16.chatgpt.site"
+Repository = "https://github.com/yangeddo-cpu/DOCCASE"
+Issues = "https://github.com/yangeddo-cpu/DOCCASE/issues"

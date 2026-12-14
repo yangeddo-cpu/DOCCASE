@@ -7,5 +7,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: node test_web.cjs
       - run: python3 -m unittest -v
       - run: python3 doccase.py .

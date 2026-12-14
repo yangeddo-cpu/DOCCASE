@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="340" viewBox="0 0 1000 340" role="img" aria-label="DocCase finds a case mismatch, then doccase . --fix changes docs/start.md to Docs/Start.md">
+<style>
+text{font-family:Menlo,Consolas,monospace;font-size:31px;fill:#f4faf6}
+.mint{fill:#9ef4c7}.orange{fill:#ffaa85}.hint{fill:#a3c5c2;font-size:23px}
+@media (prefers-reduced-motion:no-preference){
+ .scan{animation:show 8s infinite}.fix{animation:fix 8s infinite}.done{animation:done 8s infinite}
+ @keyframes show{0%,9%{opacity:0}15%,96%{opacity:1}100%{opacity:0}}
+ @keyframes fix{0%,35%{opacity:0}42%,96%{opacity:1}100%{opacity:0}}
+ @keyframes done{0%,54%{opacity:0}61%,96%{opacity:1}100%{opacity:0}}
+}
+</style>
+<rect width="1000" height="340" rx="22" fill="#09282d"/>
+<g transform="translate(45 41)"><circle r="8" fill="#ffaa85"/><circle cx="26" r="8" fill="#f6d485"/><circle cx="52" r="8" fill="#9ef4c7"/><text class="hint" x="87" y="8">README.md · line 1</text></g>
+<text x="45" y="112"><tspan class="mint">$</tspan> doccase .</text>
+<text class="scan" x="45" y="164"><tspan class="orange">d</tspan>ocs/<tspan class="orange">s</tspan>tart.md → <tspan class="mint">D</tspan>ocs/<tspan class="mint">S</tspan>tart.md<tspan class="hint">    case mismatch</tspan></text>
+<text class="fix" x="45" y="244"><tspan class="mint">$</tspan> doccase . --fix</text>
+<text class="done mint" x="45" y="296">1 fixed · 0 issues</text>
+</svg>
